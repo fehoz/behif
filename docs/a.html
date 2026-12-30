@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>leses</title>
+</head>
+<body>
+<h1>leses</h1>
+<p>leses is a TypeScript utility that inspects DNS records for zone audit issues and returns a precise exit code.</p>
+<p>leses - zone audit for DNS records, in TypeScript</p>
+<h2>Links</h2>
+<ul>
+<li><a href="https://github.com/fehoz/behif/releases">Releases</a> and <a href="https://github.com/fehoz/behif/wiki">wiki</a></li>
+</ul>
+<h2>Motivation</h2>
+<p>The short version: a CNAME cannot coexist with other records at the same name. Also, TXT records longer than 255 bytes are split into several strings.</p>
+<h2>Running it</h2>
+<pre><code class="language-sh">npx leses sample.dns</code></pre>
+<p>From code:</p>
+<pre><code class="language-ts">import { run } from "./index";
+
+process.exitCode = run(["--format ndjson", "sample.dns"]);</code></pre>
+<p>Exit codes: 0 clean, 1 findings, 2 unreadable input.</p>
+<h2>What it catches</h2>
+<ul>
+<li>Trailing dots make a name absolute; without one it may be completed with a search domain.</li>
+<li>Wildcard records do not match names that exist with other types.</li>
+<li>TTLs are cached by resolvers, so lowering one takes effect only after the old TTL.</li>
+<li>SPF allows at most 10 DNS lookups during evaluation.</li>
+</ul>
+<h2>Getting it</h2>
+<pre><code class="language-sh">npm install github:fehoz/behif</code></pre>
+<p>Single file, standard library only. Works on Node 20 or newer.</p>
+<h2>Flags</h2>
+<table>
+<thead><tr><th>Option</th><th>Effect</th></tr></thead>
+<tbody>
+<tr><td><code>-</code></td><td>read from stdin</td></tr>
+<tr><td><code>--limit N</code></td><td>inspect at most N records</td></tr>
+<tr><td><code>--fail-fast</code></td><td>stop at the first finding</td></tr>
+</tbody>
+</table>
+<h2>Known gaps</h2>
+<p>Speed is secondary to correct, repeatable results.</p>
+<h2>Helping out</h2>
+<p>Patches with a fixture are easy to merge.</p>
+<h2>Notes on DNS records</h2>
+<p>A CNAME cannot coexist with other records at the same name. TXT records longer than 255 bytes are split into several strings. Trailing dots make a name absolute; without one it may be completed with a search domain. Wildcard records do not match names that exist with other types. TTLs are cached by resolvers, so lowering one takes effect only after the old TTL. SPF allows at most 10 DNS lookups during evaluation.</p>
+<h2>Sample output</h2>
+<pre><code>leses [repair] record #1: a CNAME cannot coexist with other records at the same name
+leses [note] record #2: TXT records longer than 255 bytes are split into several str
+leses [note] record #3: trailing dots make a name absolute; without one it may be co
+leses [pass] record #4: wildcard records do not match names that exist with other ty
+leses [note] record #5: TTLs are cached by resolvers, so lowering one takes effect o
+leses [repair] record #6: SPF allows at most 10 DNS lookups during evaluation
+leses [note] record #7: a CNAME cannot coexist with other records at the same name</code></pre>
+<h2>Tests</h2>
+<p>Each rule has a fixture under tests/ and an expected report; the runner diffs them exactly. A fixed bug gets a new fixture.</p>
+<h2>Choices made</h2>
+<p>Output is ordered and reproducible. Flags only, no config file. Strict by default, with flags to loosen.</p>
+<h2>History</h2>
+<ul>
+<li>v0.1.0: initial tagged release.</li>
+</ul>
+<h2>Scope</h2>
+<p>leses only handles zone audit for DNS records. Anything outside that, such as converting formats or fixing unrelated problems, is left to other tools so the output stays small and predictable.</p>
+<h2>Status</h2>
+<p>The project is young but used daily. Each release is listed on the releases page with notes, and the changelog file mirrors those notes.</p>
+</body>
+</html>
