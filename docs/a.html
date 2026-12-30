@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>cijow</title>
+</head>
+<body>
+<h1>cijow</h1>
+<p>cijow handles inline count for TOML files with no configuration and no third-party packages.</p>
+<p>cijow - inline count for TOML files, in Python</p>
+<h2>Links</h2>
+<ul>
+<li><a href="https://github.com/fehoz/behif/releases">Releases</a> and <a href="https://github.com/fehoz/behif/wiki">wiki</a></li>
+</ul>
+<h2>Getting it</h2>
+<pre><code class="language-sh">pip install git+https://github.com/fehoz/behif</code></pre>
+<p>Single file, standard library only. Works on Python 3.10 or newer.</p>
+<h2>Running it</h2>
+<pre><code class="language-sh">python -m cijow sample.toml</code></pre>
+<p>From code:</p>
+<pre><code class="language-python">from main import run
+
+code = run(["--fail-fast", "sample.toml"])
+raise SystemExit(code)</code></pre>
+<p>Exit codes: 0 clean, 1 findings, 2 unreadable input.</p>
+<h2>Flags</h2>
+<table>
+<thead><tr><th>Option</th><th>Effect</th></tr></thead>
+<tbody>
+<tr><td><code>--limit N</code></td><td>inspect at most N tables</td></tr>
+<tr><td><code>--fail-fast</code></td><td>stop at the first finding</td></tr>
+<tr><td><code>-</code></td><td>read from stdin</td></tr>
+<tr><td><code>--write</code></td><td>save a repaired copy as &lt;input&gt;.fixed</td></tr>
+</tbody>
+</table>
+<h2>Motivation</h2>
+<p>It is easy to assume this is solved. It is not: arrays of tables ([[x]]) and plain arrays look similar but behave differently, while a table cannot be defined twice, even with the same keys.</p>
+<h2>What it catches</h2>
+<ul>
+<li>Inline tables cannot span multiple lines in TOML 1.0.</li>
+<li>Local date-times carry no offset and are easy to misread as UTC.</li>
+<li>Integers are 64-bit, so larger values must be strings.</li>
+<li>Dotted keys and table headers can define the same table in conflicting ways.</li>
+</ul>
+<h2>Questions</h2>
+<p><strong>Is the ordering deterministic?</strong> Findings are ordered by position, then by rule name.</p>
+<p><strong>Will it modify my TOML files?</strong> No. <code>--write</code> creates a separate file and leaves the original alone.</p>
+<p><strong>How big can inputs be?</strong> Inputs are processed table by table, so size is bounded by disk, not memory.</p>
+<h2>Helping out</h2>
+<p>Patches with a fixture are easy to merge.</p>
+<h2>Notes on TOML files</h2>
+<p>Arrays of tables ([[x]]) and plain arrays look similar but behave differently. A table cannot be defined twice, even with the same keys. Inline tables cannot span multiple lines in TOML 1.0. Local date-times carry no offset and are easy to misread as UTC. Integers are 64-bit, so larger values must be strings. Dotted keys and table headers can define the same table in conflicting ways.</p>
+<h2>Sample output</h2>
+<pre><code>cijow [pass] table #1: arrays of tables ([[x]]) and plain arrays look similar but b
+cijow [note] table #2: a table cannot be defined twice, even with the same keys
+cijow [pass] table #3: inline tables cannot span multiple lines in TOML 1.0
+cijow [repair] table #4: local date-times carry no offset and are easy to misread as 
+cijow [repair] table #5: integers are 64-bit, so larger values must be strings
+cijow [repair] table #6: dotted keys and table headers can define the same table in c
+cijow [pass] table #7: arrays of tables ([[x]]) and plain arrays look similar but b</code></pre>
+<h2>Tests</h2>
+<p>Each rule has a fixture under tests/ and an expected report; the runner diffs them exactly. A fixed bug gets a new fixture.</p>
+<h2>Choices made</h2>
+<p>Ambiguity is reported, never guessed. Output is ordered and reproducible. Strict by default, with flags to loosen.</p>
+<h2>History</h2>
+<ul>
+<li>v0.1.0: initial tagged release.</li>
+</ul>
+</body>
+</html>
