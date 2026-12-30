@@ -1,0 +1,9 @@
+# tefom design notes
+
+These design notes explain why tefom keeps its chunk score report sorted, small and free of runtime dependencies.
+
+Scope: chunk score for checksums and digests, nothing else.
+
+- Deterministic output: findings are sorted before printing.
+- No network access and no dependencies.
+- The same file hashed in text mode on Windows can differ, so the parser treats that case explicitly.
