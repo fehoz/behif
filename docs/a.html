@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>rejen</title>
+</head>
+<body>
+<h1>rejen</h1>
+<p>rejen grew out of a script I kept copying between projects to handle dedup watch in log files.</p>
+<p>rejen: compact log utility for dedup watch (python)</p>
+<h2>Links</h2>
+<ul>
+<li><a href="https://github.com/fehoz/behif/releases">Releases</a> and <a href="https://github.com/fehoz/behif/wiki">wiki</a></li>
+</ul>
+<h2>Why</h2>
+<p>The tool exists because time zones are often implied rather than written. A related trap is that ANSI colour codes end up in files when a TTY is detected wrongly.</p>
+<h2>Install</h2>
+<pre><code class="language-sh">pip install git+https://github.com/fehoz/behif</code></pre>
+<p>No runtime dependencies. Tested with Python 3.10+.</p>
+<h2>Usage</h2>
+<pre><code class="language-sh">python -m rejen input.log</code></pre>
+<p>Or from code:</p>
+<pre><code class="language-python">from main import run
+
+status = run(["--report", "data.log"])
+print(status)</code></pre>
+<p>Exit status is 0 when every line passes, 1 when something needs attention, 2 on bad input.</p>
+<h2>Options</h2>
+<table>
+<thead><tr><th>Flag</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>--fix</code></td><td>write a corrected copy next to the input</td></tr>
+<tr><td><code>--stdin</code></td><td>read from standard input instead of a file</td></tr>
+<tr><td><code>--strict</code></td><td>fail on the first problem instead of collecting all of them</td></tr>
+<tr><td><code>--max N</code></td><td>stop after N lines</td></tr>
+<tr><td><code>--report json</code></td><td>print findings as one JSON object per line</td></tr>
+</tbody>
+</table>
+<h2>Edge cases it handles</h2>
+<ul>
+<li>Multi-line stack traces break line-oriented tools.</li>
+<li>Log rotation can split one event across two files.</li>
+<li>Timestamps come in several formats in the same file once services are mixed.</li>
+</ul>
+<h2>FAQ</h2>
+<p><strong>Is the output stable?</strong> Yes. Findings are sorted, so two runs over the same input produce identical output.</p>
+<p><strong>Why not use a bigger library?</strong> Use one if you already depend on it. This is for scripts and CI jobs where a single file is easier to audit.</p>
+<h2>Limitations</h2>
+<p>Locale-specific formats are detected but not converted.</p>
+<h2>Contributing</h2>
+<p>Issues with a minimal failing input are the most useful kind of report.</p>
+<h2>Background</h2>
+<p>Time zones are often implied rather than written. ANSI colour codes end up in files when a TTY is detected wrongly. Multi-line stack traces break line-oriented tools. Log rotation can split one event across two files. Timestamps come in several formats in the same file once services are mixed. Trace IDs may be hex, UUIDs or base64 depending on the tracer.</p>
+<h2>Example report</h2>
+<pre><code>rejen: line 1: warn - time zones are often implied rather than written
+rejen: line 2: ok - ANSI colour codes end up in files when a TTY is detected wro
+rejen: line 3: warn - multi-line stack traces break line-oriented tools
+rejen: line 4: fix - log rotation can split one event across two files
+rejen: line 5: ok - timestamps come in several formats in the same file once ser
+rejen: line 6: warn - trace IDs may be hex, UUIDs or base64 depending on the trace</code></pre>
+<h2>Testing</h2>
+<p>The test suite feeds each edge case above through the main.py entry point and compares the report byte for byte with a stored expectation. Add a fixture and an expected report for every bug you fix.</p>
+<h2>Design choices</h2>
+<p>Findings are sorted so output is stable. There is no configuration file, only flags. Defaults are strict; flags relax them.</p>
+<h2>Changelog</h2>
+<ul>
+<li>0.1.0: first release.</li>
+</ul>
+</body>
+</html>
